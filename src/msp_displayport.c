@@ -477,6 +477,10 @@ uint8_t get_tx_data_5680() // prepare data to VRX
         [VDO_FMT_540P60] = 0x33,
         [VDO_FMT_960x720P60] = 0x55,
         [VDO_FMT_1080P30] = 0x77,
+        [VDO_FMT_540P60_V3] = 0xC3,
+        [VDO_FMT_540P90_V3] = 0x3C,
+        [VDO_FMT_540P120_V3] = 0x7A,
+        [VDO_FMT_960X720P60_V3] = 0xA7,
     };
 
 #ifdef USE_TEMPERATURE_SENSOR
@@ -1798,6 +1802,8 @@ void update_cms_menu(uint16_t roll, uint16_t pitch, uint16_t yaw, uint16_t throt
                 camera_select_menu_init();
                 camera_selected = 0;
                 cms_state = CMS_SELECT_CAM;
+            } else if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
+                cms_state = CMS_CAM;
             } else {
                 camera_menu_init();
                 cms_state = CMS_CAM;

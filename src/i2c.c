@@ -13,6 +13,18 @@ extern uint8_t I2C_EN;
 #define SCL_GET() SCL
 #define SDA_GET() SDA
 
+#define I2C_TIMEOUT 0xffff
+
+static uint8_t I2C_wait_scl_high() {
+    uint16_t t = I2C_TIMEOUT;
+    SCL_SET(1);
+    while (SCL_GET() == 0) {
+        if (--t == 0)
+            return 1;
+    }
+    return 0;
+}
+
 #ifdef SDCC
 void delay_10us() {
     __asm__(
@@ -37,7 +49,7 @@ void I2C_start() {
     SDA_SET(1);
     DELAY_Q;
 
-    SCL_SET(1);
+    I2C_wait_scl_high();
     DELAY_Q;
 
     SDA_SET(0);
@@ -55,7 +67,7 @@ void I2C_stop() {
     SDA_SET(0);
     DELAY_Q;
 
-    SCL_SET(1);
+    I2C_wait_scl_high();
     DELAY_Q;
 
     SDA_SET(1);
@@ -72,7 +84,7 @@ uint8_t I2C_ack() {
     SDA_SET(1);
     DELAY_Q;
 
-    SCL_SET(1);
+    I2C_wait_scl_high();
     ret = SDA_GET();
     DELAY_Q;
     DELAY_Q;
@@ -93,7 +105,7 @@ uint8_t I2C_write_byte(uint8_t val) {
         SDA_SET((val >> 7) & 1);
         DELAY_Q;
 
-        SCL_SET(1);
+        I2C_wait_scl_high();
         DELAY_Q;
         DELAY_Q;
 
@@ -204,7 +216,7 @@ uint8_t I2C_read_byte(uint8_t no_ack) {
 
     for (i = 0; i < 8; i++) {
         DELAY_Q;
-        SCL_SET(1);
+        I2C_wait_scl_high();
 
         val <<= 1;
         val |= SDA_GET();
@@ -220,7 +232,7 @@ uint8_t I2C_read_byte(uint8_t no_ack) {
     SDA_SET(no_ack);
     DELAY_Q;
 
-    SCL_SET(1);
+    I2C_wait_scl_high();
     DELAY_Q;
     DELAY_Q;
 
@@ -389,6 +401,59 @@ uint32_t RUNCAM_Read(uint16_t addr) {
     return ret;
 }
 
+void Nano_90_V3_Write_Resolution(uint8_t resolution) {
+    I2C_start();                   // start
+    I2C_write_byte(camera_device); // slave + W
+
+    I2C_write_byte(0x04); // reg addr[15:8]
+    I2C_write_byte(0xf0); // reg addr[7:0]
+
+    I2C_write_byte(resolution);
+
+    I2C_stop(); // stop
+
+    WAIT(10);
+}
+
+uint8_t Nano_90_V3_Read_Resolution() {
+    uint8_t ret = 0;
+
+    I2C_start();                   // start
+    I2C_write_byte(camera_device); // slave + W
+
+    I2C_write_byte(0x05); // reg addr[15:8]
+    I2C_write_byte(0xf0); // reg addr[7:0]
+
+    I2C_start();                          // RESTART
+    I2C_write_byte(camera_device | 0x01); // slave + R
+
+    ret = I2C_read_byte(1); // read 1 byte, NACK
+
+    I2C_stop(); // stop
+
+    WAIT(10);
+
+    return ret;
+}
+
+/*
+0x01: enter
+0x02: up
+0x03 down
+0x04:left
+0x05:right
+*/
+void Nano_90_V3_Write_Button(uint8_t val) {
+    uint8_t ret = 0;
+
+    I2C_start();                   // start
+    I2C_write_byte(camera_device); // slave + W
+    I2C_write_byte(0x90);          // reg addr[15:8]
+    I2C_write_byte(val);           // reg addr[7:0]
+    I2C_stop();                    // stop
+
+    WAIT(10);
+}
 /*
     [return]
     0: only read

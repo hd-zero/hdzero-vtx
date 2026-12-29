@@ -176,6 +176,14 @@ void runcam_type_detect(void) {
                     camera_attribute[i][j] = runcam_micro_v3_attribute[i][j];
             }
         }
+
+        camera_device = HDZERO_NANO_90_V3;
+        Nano_90_V3_Write_Resolution(0x24);
+        WAIT(5000);
+        rdat = Nano_90_V3_Read_Resolution();
+        if (rdat != 0x00 && rdat != 0xff) {
+            camera_type = CAMERA_TYPE_HDZERO_NANO_90_V3;
+        }
     }
 }
 
@@ -211,7 +219,7 @@ void runcam_brightness(uint8_t val, uint8_t led_mode) {
         d = 0x04500050;
     else if (camera_type == CAMERA_TYPE_RUNCAM_MICRO_V3)
         d = 0x04500050;
-    else // if (camera_type == CAMERA_TYPE_RUNCAM_NANO_90)
+    else if (camera_type == CAMERA_TYPE_RUNCAM_NANO_90)
         d = 0x04480048;
 
     if (led_mode)

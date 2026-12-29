@@ -359,6 +359,75 @@ static const video_config_t cfg_1080p30[14] = {
     {0x06, 0x01},
 };
 
+static const video_config_t cfg_540p90_v3[14] = {
+    {0x21, 0x22},
+    {0x40, 0xD0},
+    {0x41, 0x22},
+    {0x42, 0x18},
+    {0x43, 0x62},
+    {0x44, 0x45},
+    {0x45, 0x57},
+    {0x49, 0x04},
+    {0x4c, 0x08},
+    {0x4f, 0x00},
+    {0x52, 0x04},
+    {0x53, 0x02},
+    {0x54, 0x3C},
+    {0x06, 0x01},
+
+};
+static const video_config_t cfg_540p60_v3[14] = {
+    {0x21, 0x20},
+    {0x40, 0xD0},
+    {0x41, 0x22},
+    {0x42, 0x00},
+    {0x43, 0x20},
+    {0x44, 0x48},
+    {0x45, 0x53},
+    {0x49, 0x04},
+    {0x4c, 0x08},
+    {0x4f, 0x00},
+    {0x52, 0x04},
+    {0x53, 0x02},
+    {0x54, 0x3C},
+    {0x06, 0x01},
+
+};
+static const video_config_t cfg_540p120_v3[14] = {
+    {0x21, 0x21},
+    {0x40, 0xD0},
+    {0x41, 0x22},
+    {0x42, 0x18},
+    {0x43, 0x1F},
+    {0x44, 0x44},
+    {0x45, 0x29},
+    {0x49, 0x04},
+    {0x4c, 0x08},
+    {0x4f, 0x00},
+    {0x52, 0x04},
+    {0x53, 0x02},
+    {0x54, 0x3C},
+    {0x06, 0x01},
+
+};
+static const video_config_t cfg_960x720p60_v3[14] = {
+    {0x21, 0x1D},
+    {0x40, 0xC0},
+    {0x41, 0x23},
+    {0x42, 0xD0},
+    {0x43, 0x1A},
+    {0x44, 0x66},
+    {0x45, 0x19},
+    {0x49, 0x04},
+    {0x4c, 0x08},
+    {0x4f, 0x00},
+    {0x52, 0x04},
+    {0x53, 0x02},
+    {0x54, 0x3C},
+    {0x06, 0x01},
+
+};
+
 void set_vin(video_format_e fmt) {
     uint8_t i;
     const video_config_t *cfg_ptr = cfg_720p50;
@@ -389,6 +458,18 @@ void set_vin(video_format_e fmt) {
         break;
     case VDO_FMT_1080P30:
         cfg_ptr = cfg_1080p30;
+        break;
+    case VDO_FMT_540P90_V3:
+        cfg_ptr = cfg_540p90_v3;
+        break;
+    case VDO_FMT_540P60_V3:
+        cfg_ptr = cfg_540p60_v3;
+        break;
+    case VDO_FMT_540P120_V3:
+        cfg_ptr = cfg_540p120_v3;
+        break;
+    case VDO_FMT_960X720P60_V3:
+        cfg_ptr = cfg_960x720p60_v3;
         break;
     }
 
@@ -1068,6 +1149,7 @@ void video_detect(void) {
         if (camera_type == CAMERA_TYPE_RUNCAM_MICRO_V1 ||
             camera_type == CAMERA_TYPE_RUNCAM_MICRO_V2 ||
             camera_type == CAMERA_TYPE_RUNCAM_NANO_90 ||
+            camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3 ||
             camera_type == CAMERA_TYPE_RUNCAM_MICRO_V3 ||
             camera_type == CAMERA_TYPE_RESERVED) {
             i = 0;

@@ -48,6 +48,10 @@ void camera_type_detect(void) {
             camera_mfr = CAMERA_MFR_RUNCAM;
             return;
         }
+        if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
+            camera_mfr = CAMERA_MFR_HDZERO;
+            return;
+        }
     }
 }
 
@@ -61,6 +65,7 @@ void camera_ratio_detect(void) {
         camRatio = (camera_setting_reg_set[11] == 0);
         break;
     case CAMERA_TYPE_RUNCAM_NANO_90:
+    case CAMERA_TYPE_HDZERO_NANO_90_V3:
         camRatio = 1;
         break;
 #ifdef USE_TP9950
@@ -189,7 +194,20 @@ void camera_mode_detect(uint8_t init) {
         set_vin(video_format);
         I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
     } else {
-        if (probe_device()) {
+#if (1)
+        Init_TC3587(1);
+        uint8_t resolution = Nano_90_V3_Read_Resolution();
+        if (resolution == 0x24) {
+            video_format = VDO_FMT_540P90_V3;
+        } else if (resolution == 0x25) {
+            video_format = VDO_FMT_540P60_V3;
+        } else if (resolution == 0x26) {
+            video_format = VDO_FMT_960X720P60_V3;
+        }
+        set_vin(video_format);
+        I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
+#else
+        if (0) {
             I2C_Write16(ADDR_TC3587, 0x0004, 0x22f);
         } else {
             if (camera_type == CAMERA_TYPE_RUNCAM_NANO_90) {
@@ -202,6 +220,20 @@ void camera_mode_detect(uint8_t init) {
                     video_format = VDO_FMT_540P60;
                 } else if (camera_setting_reg_set[11] == 3) {
                     video_format = VDO_FMT_960x720P60;
+                }
+                set_vin(video_format);
+                I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
+            } else if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
+                Init_TC3587(1);
+                uint8_t resolution = Nano_90_V3_Read_Resolution();
+                if (resolution == 0x24) {
+                    video_format = VDO_FMT_540P90_V3;
+                } else if (resolution == 0x25) {
+                    video_format = VDO_FMT_540P60_V3;
+                } else if (resolution == 0x26) {
+                    video_format = VDO_FMT_960X720P60_V3;
+                } else if (resolution == 0x27) {
+                    video_format = VDO_FMT_540P120_V3;
                 }
                 set_vin(video_format);
                 I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
@@ -254,11 +286,14 @@ void camera_mode_detect(uint8_t init) {
                 }
             }
         }
+#endif
     }
     camera_ratio_detect();
 
     if (init) {
         if (camera_type == CAMERA_TYPE_RUNCAM_NANO_90 && camera_setting_reg_set[11] == 2)
+            RF_BW = BW_17M;
+        else if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3 && video_format == VDO_FMT_540P60_V3)
             RF_BW = BW_17M;
         else
             RF_BW = BW_27M;
@@ -347,7 +382,8 @@ void camera_setting_read(void) {
     if (camera_type == CAMERA_TYPE_UNKNOWN ||
         camera_type == CAMERA_TYPE_OUTDATED ||
         camera_type == CAMERA_TYPE_RESERVED ||
-        camera_type == CAMERA_TYPE_HDZCS_CVBS)
+        camera_type == CAMERA_TYPE_HDZCS_CVBS ||
+        camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3)
         return;
 
     camera_type_last = camera_reg_read_eep(EEP_ADDR_CAM_TYPE);
@@ -464,7 +500,30 @@ void camera_button_op(uint8_t op) {
         break;
     }
 #else
-    UNUSED(op);
+    if (camera_device == HDZERO_NANO_90_V3) {
+        switch (op) {
+        case BTN_ENTER:
+            Nano_90_V3_Write_Button(0x01);
+            break;
+        case BTN_UP:
+            Nano_90_V3_Write_Button(0x02);
+            break;
+        case BTN_DOWN:
+            Nano_90_V3_Write_Button(0x03);
+            break;
+        case BTN_LEFT:
+            Nano_90_V3_Write_Button(0x04);
+            break;
+        case BTN_RIGHT:
+            Nano_90_V3_Write_Button(0x05);
+            break;
+        case BTN_MID:
+        default:
+            break;
+        }
+    } else {
+        UNUSED(op);
+    }
 #endif
 }
 
@@ -786,6 +845,24 @@ uint8_t camera_status_update(uint8_t op) {
         return ret;
     }
 #endif
+
+    if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
+        static uint8_t enter_sent = 0;
+
+        if (op == BTN_ENTER) {
+            if (!enter_sent) {
+                camera_button_op(op);
+                enter_sent = 1;
+            }
+        } else if (op == BTN_MID) {
+            enter_sent = 0;
+        } else {
+            camera_button_op(op);
+        }
+
+        last_op = op;
+        return ret;
+    }
 
     switch (camMenuStatus) {
     case CAM_STATUS_IDLE:
