@@ -194,20 +194,7 @@ void camera_mode_detect(uint8_t init) {
         set_vin(video_format);
         I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
     } else {
-#if (1)
-        Init_TC3587(1);
-        uint8_t resolution = Nano_90_V3_Read_Resolution();
-        if (resolution == 0x24) {
-            video_format = VDO_FMT_540P90_V3;
-        } else if (resolution == 0x25) {
-            video_format = VDO_FMT_540P60_V3;
-        } else if (resolution == 0x26) {
-            video_format = VDO_FMT_960X720P60_V3;
-        }
-        set_vin(video_format);
-        I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
-#else
-        if (0) {
+        if (probe_device()) {
             I2C_Write16(ADDR_TC3587, 0x0004, 0x22f);
         } else {
             if (camera_type == CAMERA_TYPE_RUNCAM_NANO_90) {
@@ -232,8 +219,6 @@ void camera_mode_detect(uint8_t init) {
                     video_format = VDO_FMT_540P60_V3;
                 } else if (resolution == 0x26) {
                     video_format = VDO_FMT_960X720P60_V3;
-                } else if (resolution == 0x27) {
-                    video_format = VDO_FMT_540P120_V3;
                 }
                 set_vin(video_format);
                 I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
@@ -286,7 +271,6 @@ void camera_mode_detect(uint8_t init) {
                 }
             }
         }
-#endif
     }
     camera_ratio_detect();
 

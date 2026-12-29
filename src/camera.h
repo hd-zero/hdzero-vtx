@@ -110,6 +110,7 @@ void camera_select_menu_init(void);
 void camera_select_menu_cursor_update(uint8_t index);
 void camera_select_menu_ratio_update(void);
 void camera_menu_mode_exit_note(void);
+void camera_mode_detect(uint8_t init);
 
 extern uint8_t camRatio;
 extern uint8_t video_format;

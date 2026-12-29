@@ -178,8 +178,6 @@ void runcam_type_detect(void) {
         }
 
         camera_device = HDZERO_NANO_90_V3;
-        Nano_90_V3_Write_Resolution(0x24);
-        WAIT(5000);
         rdat = Nano_90_V3_Read_Resolution();
         if (rdat != 0x00 && rdat != 0xff) {
             camera_type = CAMERA_TYPE_HDZERO_NANO_90_V3;

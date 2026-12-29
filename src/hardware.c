@@ -1138,6 +1138,16 @@ void video_detect(void) {
         last_sec = seconds;
         sec++;
 
+        if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
+            uint8_t resolution = Nano_90_V3_Read_Resolution();
+
+            if ((resolution == 0x24 && video_format != VDO_FMT_540P90_V3) ||
+                (resolution == 0x25 && video_format != VDO_FMT_540P60_V3) ||
+                (resolution == 0x26 && video_format != VDO_FMT_960X720P60_V3)) {
+                camera_mode_detect(1);
+            }
+        }
+
         if (heat_protect)
             return;
 #if (0)
