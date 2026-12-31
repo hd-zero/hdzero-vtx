@@ -1145,6 +1145,19 @@ void video_detect(void) {
                 (resolution == 0x25 && video_format != VDO_FMT_540P60_V3) ||
                 (resolution == 0x26 && video_format != VDO_FMT_960X720P60_V3)) {
                 camera_mode_detect(1);
+                if (PIT_MODE != PIT_OFF) {
+                    Init_6300RF(RF_FREQ, POWER_MAX + 1);
+                    vtx_pit = PIT_P1MW;
+                } else {
+                    WriteReg(0x8F, 0x00);
+                    WriteReg(0x8F, 0x01);
+                    rf_init(RF_FREQ, RF_BW);
+                    rf_set_channel(RF_FREQ);
+                    rf_set_power(RF_POWER, pwr_offset);
+                    cur_pwr = RF_POWER;
+                    WriteReg(0x8F, 0x11);
+                }
+                rf_auxadc_calib();
             }
         }
 

@@ -1804,6 +1804,7 @@ void update_cms_menu(uint16_t roll, uint16_t pitch, uint16_t yaw, uint16_t throt
                 cms_state = CMS_SELECT_CAM;
             } else if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
                 cms_state = CMS_CAM;
+                camera_menu_mode_exit_note();
             } else {
                 camera_menu_init();
                 cms_state = CMS_CAM;

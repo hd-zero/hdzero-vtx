@@ -211,13 +211,15 @@ void camera_mode_detect(uint8_t init) {
                 set_vin(video_format);
                 I2C_Write16(ADDR_TC3587, 0x0058, 0x00e0);
             } else if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3) {
-                Init_TC3587(1);
                 uint8_t resolution = Nano_90_V3_Read_Resolution();
                 if (resolution == 0x24) {
+                    Init_TC3587(1);
                     video_format = VDO_FMT_540P90_V3;
                 } else if (resolution == 0x25) {
+                    Init_TC3587(2);
                     video_format = VDO_FMT_540P60_V3;
                 } else if (resolution == 0x26) {
+                    Init_TC3587(1);
                     video_format = VDO_FMT_960X720P60_V3;
                 }
                 set_vin(video_format);
@@ -1033,6 +1035,9 @@ void camera_select_menu_ratio_update() {
 
 void camera_menu_mode_exit_note() {
 #ifdef USE_TP9950
+    osd_write_string(15, 5, "MOVE THROTTLE LEFT TO EXIT CAMERA MENU");
+#else
+    if (camera_type == CAMERA_TYPE_HDZERO_NANO_90_V3)
     osd_write_string(15, 5, "MOVE THROTTLE LEFT TO EXIT CAMERA MENU");
 #endif
 }
